@@ -105,3 +105,6 @@ body.explain [data-i]{outline:1.5px dashed var(--gas2);outline-offset:1px;cursor
 .rt .n,.rt th:not(:first-child){text-align:right}.rt td:first-child{white-space:nowrap}.rt.wr td:first-child{white-space:normal}.rt.wr td:last-child{padding-left:8px;color:var(--mut)}#recd .note{margin-top:10px}#recs .b{padding:6px 9px;min-height:34px;font-size:14px}
 
 .lk{background:none;border:0;padding:4px 0;font:inherit;color:var(--sel);text-decoration:underline;cursor:pointer;text-align:left}.fo.ok{border-color:var(--sel);background:#e4eceb}.eq i{font-style:normal}
+
+.pulse{outline:3px solid var(--gas);outline-offset:4px;background:#fdf3c8;border-radius:2px;animation:pls .7s ease-in-out 4}.b.go.pulse{background:var(--sel)}@keyframes pls{50%{outline-color:transparent}}@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+.fl .b.on span{color:#fff}
