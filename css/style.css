@@ -106,5 +106,6 @@ body.explain [data-i]{outline:1.5px dashed var(--gas2);outline-offset:1px;cursor
 
 .lk{background:none;border:0;padding:4px 0;font:inherit;color:var(--sel);text-decoration:underline;cursor:pointer;text-align:left}.fo.ok{border-color:var(--sel);background:#e4eceb}.eq i{font-style:normal}
 
-.pulse{outline:3px solid var(--gas);outline-offset:4px;background:#fdf3c8;border-radius:2px;animation:pls .7s ease-in-out 4}.b.go.pulse{background:var(--sel)}@keyframes pls{50%{outline-color:transparent}}@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
 .fl .b.on span{color:#fff}
+.pulse{background:#fdf3c8;border-radius:2px}.b.go.pulse{background:var(--sel)}
+#spot{position:fixed;z-index:40;pointer-events:none;border:4px solid var(--gas);border-radius:4px;box-shadow:0 0 0 200vmax rgba(8,16,20,.66);animation:spt .45s ease-out}#spot span{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);background:var(--gas);color:#16242b;font:600 18px/1.2 "Plex Cond",sans-serif;padding:9px 15px;border-radius:3px;white-space:nowrap}#spot.up span{top:auto;bottom:calc(100% + 12px)}@keyframes spt{from{transform:scale(1.5);opacity:0}}@media (prefers-reduced-motion:reduce){#spot{animation:none}}
