@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GEO PH: run a geothermal power plant</title>
+<meta name="description" content="Run the 32 MW Maibarara geothermal power plant in Batangas in your browser. 3D site after the real map, wells above and below ground, live physics, faults and exercises. Free, made in the Philippines.">
+<meta name="theme-color" content="#16242b">
+<meta property="og:title" content="GEO PH: run a geothermal power plant">
+<meta property="og:description" content="A 3D geothermal plant laid out after Maibarara, Batangas. Follow the steam from two kilometres down to the grid.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://polyphase123.github.io/GEO_PH/">
+<meta property="og:image" content="https://polyphase123.github.io/GEO_PH/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2316242b'/%3E%3Cpath d='M14 17h4v11h-4z' fill='%23d18b1f'/%3E%3Cpath d='M10 15c-3-4 3-5 1-10 5 3 3 6 5 8 2-2 0-5 5-8-2 5 4 6 1 10z' fill='%23eef3f3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<header id="top">
+  <div class="brand"><b>GEO PH</b><span>After Maibarara, Batangas</span></div>
+  <button type="button" id="status" data-a="go:over" data-i="status"><span id="stt"></span><small id="hrs"></small></button>
+  <div class="mw" data-i="v.net" tabindex="0"><b id="mw">0</b><i>MW net</i></div>
+  <div class="ks">
+    <div data-i="v.P" tabindex="0"><span>Header</span><b id="kp"></b><i>bar</i></div>
+    <div data-i="v.Wt" tabindex="0"><span>Wells</span><b id="kw"></b><i>kg/s</i></div>
+    <div data-i="v.pc1" tabindex="0"><span>Vacuum 1</span><b id="kv"></b><i>mbar</i></div>
+    <div data-i="v.inj" tabindex="0"><span>Reinjected</span><b id="ki"></b><i>kg/s</i></div>
+    <div data-i="v.f" tabindex="0"><span>Grid</span><b id="kf"></b><i>Hz</i></div>
+    <div data-i="tod" tabindex="0"><span>Time</span><b id="kt"></b><i id="ks"></i></div>
+  </div>
+  <div class="ctl"><button type="button" class="b" id="pause" data-a="pause" data-i="pause">Pause</button><div id="rates" class="seg" role="group" aria-label="Time factor"></div><span id="kr"></span></div>
+  <div class="ctl r"><button type="button" class="b" id="im" data-a="infomode" data-i="infomode" aria-pressed="false">Explain</button><button type="button" class="b" id="snd" data-a="sound" data-i="snd" aria-pressed="false">Sound off</button><button type="button" class="b" id="wide" data-a="wide" data-i="wide" aria-pressed="false">Wider page</button></div>
+</header>
+<nav id="nav" aria-label="Pages"></nav>
+<main id="stage">
+  <div id="lbs"></div>
+  <button type="button" id="abar" data-a="go:alarm" data-i="abar" hidden></button>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <div id="tip" hidden></div>
+  <div id="coach" hidden></div>
+  <div id="bar"><div id="views" role="group" aria-label="Views"></div><div id="tog" role="group" aria-label="3D options"></div></div>
+  <p id="no3d" hidden>This browser could not start the 3D view. All pages still work.</p>
+  <div id="load">Building the plant</div>
+  <section id="begin" aria-label="Choose how to begin">
+    <h1>Run a geothermal power plant</h1>
+    <p>Three wells, two steam turbines, 32 MW. Laid out after the real plant in Santo Tomas, Batangas.</p>
+    <div class="ch">
+      <button type="button" data-a="begin:look" data-i="begin"><b>Look around</b><span>Both units are on the grid</span></button>
+      <button type="button" data-a="begin:under" data-i="begin"><b>Go underground</b><span>See the wells and the hot rock</span></button>
+      <button type="button" data-a="begin:start" data-i="begin"><b>Start Unit 1</b><span>From stopped to 15 MW, with a coach</span></button>
+      <button type="button" data-a="begin:ex" data-i="begin"><b>Learn step by step</b><span>Eight exercises, easy to hard</span></button>
+    </div>
+    <p class="by">Developed by Engr. Franz Xyrlo Tobias, PEE. An independent teaching model. Not made or approved by the owners of the plant. Well paths and flows below ground are assumed.</p>
+  </section>
+</main>
+<aside id="panel" aria-label="Page">
+  <div id="ph"><button type="button" class="b" id="back" data-a="back" data-i="back" hidden>Back</button><h2 id="pt"></h2></div>
+  <div id="pb"></div>
+</aside>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askT" hidden><div><h2 id="askT"></h2><p></p><div class="row"><button type="button" class="b" id="askN">Cancel</button><button type="button" class="b go" id="askY">Yes</button></div></div></div>
+<script src="vendor/three.min.js"></script>
+<script src="js/geo.js?v=1"></script>
+<script src="js/model.js?v=1"></script>
+<script src="js/realism.js?v=1"></script>
+<script src="js/world.js?v=1"></script>
+<script src="js/post.js?v=1"></script>
+<script src="js/plant3d.js?v=1"></script>
+<script src="js/under.js?v=1"></script>
+<script src="js/data.js?v=1"></script>
+<script src="js/sound.js?v=1"></script>
+<script src="js/screens.js?v=1"></script>
+<script src="js/info.js?v=1"></script>
+<script src="js/ui.js?v=1"></script>
+</body>
+</html>
