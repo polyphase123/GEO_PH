@@ -20,7 +20,9 @@ const WELLS = {
   r19: { n: 'MB-19R', kind: 'r', cap: 82 }, r17: { n: 'MB-17RD', kind: 'r', cap: 42 }, r14: { n: 'MB-14RD', kind: 'r', cap: 30 }, r15: { n: 'MB-15D', kind: 'r', cap: 26 }
 };
 const PW = ['m6', 'm12', 'm18'], RW = ['r19', 'r17', 'r14', 'r15'], KV = 18, TRES = 300;
-const UN = [{ n: 'Unit 1', net: 20, gross: 21.2, W: 41.2, cw: 1500, fans: 3, ncgD: 1.03 }, { n: 'Unit 2', net: 12, gross: 12.8, W: 25, cw: 920, fans: 2, ncgD: 0.62 }];
+/* rated: MW at the generator. min: lowest stable load. up, cold, down: MW per minute (cold = stopped for more than 10 hours). All filed with the ERC.
+   net: what is left after the plant's own use, about 7 % in the yearly record */
+const UN = [{ n: 'Unit 1', rated: 20, net: 18.7, gross: 20.1, min: 6.5, up: 1.27, cold: 0.76, down: 1.27, W: 39.1, cw: 1500, fans: 3, ncgD: 0.98 }, { n: 'Unit 2', rated: 12, net: 11.2, gross: 12.05, min: 3, up: 0.76, cold: 0.46, down: 0.76, W: 23.5, cw: 920, fans: 2, ncgD: 0.585 }];
 const PSET = 7.4;
 
 const FAULTS = {
@@ -49,7 +51,8 @@ const START = [['Lube oil and turning gear', 90], ['Cooling water pumps', 60], [
 const STOP = [['Unload to 1 MW', 0], ['Open the breaker', 0], ['Coast down', 0], ['Break vacuum, stop cooling water', 0]];
 
 class Unit {
-  constructor(i) { this.i = i; this.d = UN[i]; Object.assign(this, { n: 0, on: false, brk: false, vlv: 0, Pe: 0, net: 0, W: 0, Pc: 1.013, Pn: 0.96, Tw: 30, Tc: 29, Tl: 30, lube: false, gland: false, cwp: [false, false], fan: Array(this.d.fans).fill(true), fansOn: false, ej: [true, false], ejOn: false, load: this.d.net, set: 0, ramp: 1, foul: 0, vib: 0.2, Tb: 40, trip: null, seq: { on: false, dir: 1, i: 0, t: 0, msg: '' }, roll: false, aux: 0, hex: 2200, xex: 0.85, eta: 0, evap: 0, cond: 0, basin: 80, mwh: 0 }); }
+  constructor(i) { this.i = i; this.d = UN[i]; Object.assign(this, { n: 0, on: false, brk: false, vlv: 0, Pe: 0, net: 0, W: 0, Pc: 1.013, Pn: 0.96, Tw: 30, Tc: 29, Tl: 30, lube: false, gland: false, cwp: [false, false], fan: Array(this.d.fans).fill(true), fansOn: false, ej: [true, false], ejOn: false, load: this.d.net, set: 0, off: 3600, cold: false, foul: 0, vib: 0.2, Tb: 40, trip: null, seq: { on: false, dir: 1, i: 0, t: 0, msg: '' }, roll: false, aux: 0, hex: 2200, xex: 0.85, eta: 0, evap: 0, cond: 0, basin: 80, mwh: 0 }); }
+  get ramp() { return this.cold ? this.d.cold : this.d.up; }
   get cw() { const c = this.cwp.filter(Boolean).length; return c === 2 ? this.d.cw : c === 1 ? this.d.cw * 0.6 : 0; }
   get nf() { return this.fansOn ? this.fan.filter(Boolean).length : 0; }
 }
@@ -61,7 +64,8 @@ class Plant {
     this.c = { Ta: 27, RH: 82, tod: 10, auto: true, pset: PSET, vset: 8.1, dose: true, price: 5.5, lvlSet: 50 };
     this.w = {}; for (const k of PW) this.w[k] = { v: ic === 'cold' ? 0 : 1, pos: ic === 'cold' ? 0 : 1, k: 1, W: 0, Pw: WELLS[k].Pm, x: 0, on: ic !== 'cold' }; for (const k of RW) this.w[k] = { on: k === 'r19', k: 1, W: 0 };
     this.u = [new Unit(0), new Unit(1)]; this.faults = {}; this.alarms = []; this.log = []; this.first = null; this.rs = 12345; this.fT = {}; this.o = {}; this.e = { mwh: 0, php: 0, co2: 0, tin: 0, tout: 0 };
-    if (ic === 'base' || ic === 'u1') this.u.forEach((u, i) => { if (ic === 'u1' && i) return; Object.assign(u, { n: 3600, on: true, brk: true, lube: true, gland: true, cwp: [true, true], fansOn: true, ejOn: true, ej: [true, true], Pn: 0.013, Pc: 0.115, Tc: 30, Tw: 44, Tl: 165, vlv: 0.9, W: u.d.W, Pe: u.d.gross, set: u.d.net, roll: true, Tb: 72, vib: 2.4 }); });
+    if (ic === 'base' || ic === 'u1') this.u.forEach((u, i) => { if (ic === 'u1' && i) return; Object.assign(u, { n: 3600, on: true, brk: true, lube: true, gland: true, cwp: [true, true], fansOn: true, ejOn: true, ej: [true, true], Pn: 0.013, off: 0, Pc: 0.115, Tc: 30, Tw: 44, Tl: 165, vlv: 0.9, W: u.d.W, Pe: u.d.gross, set: u.d.net, roll: true, Tb: 72, vib: 2.4 }); });
+    if (ic === 'cold') this.u.forEach(u => { u.off = 2e5; });
     if (ic === 'hot') this.u.forEach(u => { Object.assign(u, { Tl: 120 }); });
     const t = this.s.t; for (let i = 0; i < (ic === 'cold' ? 10 : 12000); i++) this.step(0.1, true); this.s.t = t; this.alarms = []; this.log = []; this.first = null; this.e = { mwh: 0, php: 0, co2: 0, tin: 0, tout: 0 }; this.u.forEach(u => { u.mwh = 0; });
   }
@@ -88,8 +92,8 @@ class Plant {
       case 3: u.ejOn = true; u.ej = [!(this.faults.ejA && !u.i), true]; q.msg = `${Math.round(u.Pc * 1000)} mbar`; if (this.s.P < 5) q.msg = 'The ejectors need steam. Open the wells.'; if (u.Pc < 0.2) nx(); break;
       case 4: q.msg = `${Math.round(u.Tl)} °C`; if (this.s.P < 5) q.msg = 'No steam in the header. Open the wells.'; if (u.Tl > 140) nx(); break;
       case 5: u.on = true; u.roll = true; q.msg = `${Math.round(u.n)} rpm`; if (u.n > 3590) nx(); break;
-      case 6: q.msg = this.s.line ? 'Matching voltage and phase' : 'The 115 kV line is dead'; if (q.t > 40 && this.s.line) { u.brk = true; u.set = 1; this.say(`${u.d.n} breaker closed`); nx(); } break;
-      case 7: q.msg = `${u.net.toFixed(1)} of ${u.load} MW`; if (u.net > u.load - 0.6 || (q.t > 60 && u.vlv > 0.985)) nx(); break;
+      case 6: q.msg = this.s.line ? 'Matching voltage and phase' : 'The 115 kV line is dead'; if (q.t > 40 && this.s.line) { u.brk = true; u.cold = u.off > 36000; u.off = 0; u.set = 1; this.say(`${u.d.n} breaker closed`); nx(); } break;
+      case 7: q.msg = `${u.net.toFixed(1)} of ${u.load} MW`; if (u.net > u.load - 0.6 || (q.t > 60 && u.vlv > 0.985)) { u.cold = false; nx(); } break;
     } else switch (q.i) {
       case 0: u.load = 1; q.msg = `${u.net.toFixed(1)} MW`; if (u.net < 1.6) nx(); break;
       case 1: u.brk = false; u.on = false; u.roll = false; u.load = u.d.net; this.say(`${u.d.n} breaker opened`); nx(); break;
@@ -128,17 +132,17 @@ class Plant {
     this.alT = (this.alT || 0) + dt; if (this.alT > 0.5) { this.alT = 0; this.guard(); }
   }
   unit(u, dt, Ts, lg, ncg, twb, cap, exc) {
-    const s = this.s, c = this.c, d = u.d, F = this.faults; this.seq(u, dt); const st = s.P > 1.5;
+    const s = this.s, c = this.c, d = u.d, F = this.faults; this.seq(u, dt); if (!u.brk) u.off += dt; const st = s.P > 1.5;
     u.Tl = lag(u.Tl, st && (u.seq.on || u.on || u.brk) ? Ts - 2 : c.Ta + 5, dt, st && (u.seq.on || u.on) ? 330 : 9000);
     /* cooling water, tower and condenser */
     const cw = u.cw, nf = u.nf, rg = Math.max(0, u.Tw - u.Tc); const app = cl(5.6 * Math.pow(Math.max(0.05, cw / d.cw), 0.45) * Math.pow(Math.max(0.05, rg / 14), 0.7) * Math.pow(d.fans / Math.max(0.22, nf), 1.1), 0.5, 30); u.Tc = lag(u.Tc, Math.min(twb + app, Math.max(u.Tw - 0.2, twb)), dt, 260);
     const Q = u.W * (u.hex - hf(u.Tw)); u.Tw = cl(lag(u.Tw, cw > 1 ? u.Tc + Q / (cw * 4.19) : u.Tw + Q / 900, dt, 22), 10, 99);
     u.Wej = u.ejOn && st ? u.ej.filter(Boolean).length * 0.016 * d.W : 0; const gin = (u.W * ncg + (u.gland ? 0.006 : u.n > 50 ? 0.5 : 0.35)), gcap = u.ejOn && s.P > 4 ? u.ej.filter(Boolean).length * 0.72 * d.ncgD : 0; u.Pn = cl(u.Pn + (gin - gcap * Math.min(u.Pn / 0.018, 4)) * 6.2e-4 * (1.03 / d.ncgD) * dt, 0.004, 1.013 - Math.min(0.9, psat(u.Tw))); u.Pc = Math.min(1.013, psat(u.Tw + 2.5) + u.Pn);
     /* turbine */
-    if (u.brk) { u.set += cl(u.load - u.set, -u.ramp / 60 * dt * 1.0, u.ramp / 60 * dt); const lim = cl((s.P - 5.4) / 0.9, 0, 1); u.vlv = cl(u.vlv + cl((u.set - u.net) * 0.02, -0.05, 0.02) * dt, 0.02, Math.max(0.03, lim)); } else if (!u.on) u.vlv = 0;
+    if (u.brk) { u.set += cl(u.load - u.set, -d.down / 60 * dt, u.ramp / 60 * dt); const lim = cl((s.P - 5.4) / 0.9, 0, 1); u.vlv = cl(u.vlv + cl((u.set - u.net) * 0.02, -0.05, 0.02) * dt, 0.02, Math.max(0.03, lim)); } else if (!u.on) u.vlv = 0;
     const cv = d.W * 1.075 / PSET * (1 - u.foul), P1 = Math.max(1.02, s.P - 0.25); let W = u.brk ? cv * P1 * 1.035 * u.vlv : u.on ? d.W * (0.02 + 0.05 * Math.pow(u.n / 3600, 2)) : 0; if (!st) W = 0; u.W = lag(u.W, W, dt, 1.5);
     const Pe1 = P1 * Math.min(1, 0.52 + 0.55 * u.vlv), T1 = tsat(Pe1), h1 = lg, s1 = sg(T1) + (lg - hg(T1)) / (T1 + 273), T2 = tsat(Math.max(0.02, u.Pc)), xs = cl((s1 - sf(T2)) / (sg(T2) - sf(T2)), 0.4, 1), h2s = hf(T2) + xs * (hg(T2) - hf(T2)), eta = 0.876 * (1 - 0.87 * (1 - xs) / 2) * (1 - u.foul * 0.25) * (u.brk ? 0.86 + 0.14 * Math.min(1, u.W / d.W) : 0.6); u.hex = h1 - (h1 - h2s) * eta; u.xex = cl((u.hex - hf(T2)) / (hg(T2) - hf(T2)), 0, 1); u.eta = eta;
-    const Pm = u.W * (h1 - u.hex) / 1000 * 0.975; u.Pe = u.brk ? Math.max(0, Pm) : 0; u.aux = (cw / d.cw * 0.027 + nf / d.fans * 0.014 + (u.lube ? 0.008 : 0.002)) * d.gross; u.net = u.Pe - (u.brk ? u.aux : 0);
+    const Pm = u.W * (h1 - u.hex) / 1000 * 0.975; u.Pe = u.brk ? Math.max(0, Pm) : 0; u.aux = (cw / d.cw * 0.039 + nf / d.fans * 0.02 + (u.lube ? 0.011 : 0.003)) * d.gross; u.net = u.Pe - (u.brk ? u.aux : 0);
     if (u.brk) u.n = s.f * 60; else if (u.on && u.roll && st) u.n = Math.min(3600, u.n + (u.n > 1500 && u.n < 2500 ? 7 : 4) * dt); else u.n = Math.max(0, u.n - (0.6 + u.n / 420) * dt * (1 + (u.Pc > 0.5 ? 1.5 : 0)));
     if (u.trip && u.n < 5) u.n = 0;
     u.cond = u.W; u.evap = Math.min(u.W * 0.86, Q / 2430 * (0.72 + 0.006 * (c.Ta - 20))); u.basin = lag(u.basin, 80, dt, 900);

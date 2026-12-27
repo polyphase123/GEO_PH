@@ -6,15 +6,17 @@ Open it: https://polyphase123.github.io/GEO_PH/
 
 * 3D site: common well cellar, separators, steam lines, two turbine halls, cooling towers, 115 kV switchyard, real terrain, roads and houses.
 * Below ground: production and reinjection wells, casing strings, rock layers, reservoir, temperature, faults and the 2026 to 2027 drilling campaign.
+* Look inside: every building opens (control room, relays, switchgear, batteries, workshop, stores, chemical house, drilling camp) and every machine is cut open (turbines, generators, condensers, gas removal, cooling towers, transformers, separators, wells), with a card for each part.
 * Live model: wells, flash steam, turbines, vacuum, cooling, reinjection, silica, 14 faults, protection, start and stop sequences.
+* Plant record: yearly and monthly energy, availability, stops, project cost in today's pesos, and a table of the machines of nine geothermal plants, from papers filed with the Energy Regulatory Commission (ERC).
 * Pages from public records: geothermal plants of the Philippines, Republic Act No. 9513, the third green energy auction, drilling odds.
 * Eight guided exercises.
 
 ## What is real and what is assumed
 
-Seen on the map: buildings, ponds, pad, roads, pipe routes. Published: unit sizes, dates, yearly energy, well names and duties, cellar size, separator pressure, steam rate, rock layers, reservoir temperature.
+Seen on the map: buildings, ponds, pad, roads, pipe routes. Published: unit sizes, dates, yearly energy, well names and duties, cellar size, separator pressure, steam rate, rock layers, reservoir temperature. Filed with the ERC: maker and type of the machines, gross ratings, lowest load, ramp rates, own use, energy, availability, stops, project cost and the 115 kV line.
 
-Assumed: the depth, direction and flow of each well, the order of wells in the cellar, machine interiors, number of tower cells, protection limits, repair times, field decline and prices. The app marks this on every equipment card and in the Guide.
+Assumed: the depth, direction and flow of each well, the order of wells in the cellar, rooms, furniture and machine insides, number of tower cells, protection limits, repair times, field decline and prices. The app marks this on every equipment card and in the Guide.
 
 This is an independent teaching model. Maibarara Geothermal, PetroGreen, ACEN, PNOC and Fuji Electric did not make, check or approve it. Do not use it to run or design real equipment.
 
