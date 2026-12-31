@@ -7,6 +7,7 @@ Open it: https://polyphase123.github.io/GEO_PH/
 * 3D site: common well cellar, separators, steam lines, two turbine halls, cooling towers, 115 kV switchyard, real terrain, roads and houses.
 * Below ground: production and reinjection wells, casing strings, rock layers, reservoir, temperature, faults and the 2026 to 2027 drilling campaign.
 * Look inside: every building opens (control room, relays, switchgear, batteries, workshop, stores, chemical house, drilling camp) and every machine is cut open (turbines, generators, condensers, gas removal, cooling towers, transformers, separators, wells), with a card for each part.
+* Control room up close: 14 desk screens, 16 alarm windows, six pointer instruments and an event list, all drawn live from the running plant.
 * Live model: wells, flash steam, turbines, vacuum, cooling, reinjection, silica, 14 faults, protection, start and stop sequences.
 * Repair crews: send the crew to a fault and a pickup drives out, the workers set cones and tools, and each of the 14 faults gets its own repair in steps.
 * Who made it: the makers named in the filed papers, on the cards, on name plates and in the 3D labels.
@@ -25,7 +26,7 @@ This is an independent teaching model. Maibarara Geothermal, PetroGreen, ACEN, P
 
 ## Run it
 
-It is a static site with no build step. Serve the folder, for example `python3 -m http.server`, and open `index.html`. Test the model with `node tests/physics.js`. The machine models are made by the scripts in `tools/cad`, built with the 3D Builds tool, and packed into `js/cad.js`.
+It is a static site with no build step. Serve the folder, for example `python3 -m http.server`, and open `index.html`. Test the model with `node tests/physics.js`. `tests/ui.py` presses every button on every page (needs Python and Playwright). The machine models are made by the scripts in `tools/cad`, built with the 3D Builds tool, and packed into `js/cad.js`.
 
 ## Credits
 
